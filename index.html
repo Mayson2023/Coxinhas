@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Total de Coxinhas</title>
+
+    <!-- Manifesto do App -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#ff2d2d">
+
+    <!-- Biblioteca para print da tela -->
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: #fff;
+            border-radius: 20px;
+            padding: 20px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        #dataHora {
+            text-align: center;
+            font-size: 14px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #ff2d2d;
+            color: #fff;
+            border-radius: 30px;
+            padding: 10px 15px;
+            margin: 8px 0;
+        }
+
+        .item input {
+            width: 60px;
+            text-align: center;
+            border-radius: 20px;
+            border: none;
+            padding: 5px;
+            font-size: 16px;
+        }
+
+        .total {
+            background: #000;
+            font-weight: bold;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 8px;
+            background: #444;
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .whats {
+            background: #25d366;
+        }
+
+        .media {
+            background: #1e90ff;
+        }
+
+        .instalar {
+            background: #ff9900;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container" id="printArea">
+        <h1>Total de coxinhas</h1>
+        <div id="dataHora"></div>
+
+        <div id="lista"></div>
+
+        <div class="item total">
+            <span>Soma de todas as coxinhas</span>
+            <span id="total">0</span>
+        </div>
+
+        <div class="item media">
+            <span>Quantos kg de trigo?</span>
+            <input type="number" id="mediaBase" min="0" placeholder="Ex: 5">
+        </div>
+
+        <div class="item total" id="blocoResultado">
+            <span id="resultadoComparacao">Resultado final</span>
+        </div>
+
+        <button onclick="compararMedia()">Comparar com a média</button>
+        <button onclick="resetar()">Apagar tudo</button>
+        <button class="whats" onclick="enviarWhats()">Enviar para Micael</button>
+
+        <!-- Botão Instalar -->
+        <button class="instalar" id="btnInstalar" style="display:none;">
+            📲 Instalar Aplicativo
+        </button>
+    </div>
+
+    <script>
+        const sabores = [
+            "Queijo com presunto",
+            "Frango",
+            "Salsicha com queijo",
+            "Bacalhau",
+            "Charque",
+            "X-tudo",
+            "Camarão",
+            "Carne",
+            "Queijo",
+            "Pizza",
+            "Caranguejo"
+        ];
+
+        const lista = document.getElementById("lista");
+
+        sabores.forEach(sabor => {
+            const div = document.createElement("div");
+            div.className = "item";
+
+            div.innerHTML = `
+                <span>${sabor}</span>
+                <input type="number" min="0" placeholder="0"
+                       oninput="salvar('${sabor}', this.value)">
+            `;
+
+            lista.appendChild(div);
+        });
+
+        function salvar(sabor, valor) {
+            localStorage.setItem(sabor, valor);
+            calcularTotal();
+        }
+
+        function calcularTotal() {
+            let soma = 0;
+            sabores.forEach(sabor => {
+                soma += Number(localStorage.getItem(sabor)) || 0;
+            });
+            document.getElementById("total").innerText = soma;
+        }
+
+        function resetar() {
+            sabores.forEach(sabor => localStorage.setItem(sabor, 0));
+            document.querySelectorAll("input").forEach(input => input.value = 0);
+            document.getElementById("resultadoComparacao").innerText = "Resultado da média";
+            document.getElementById("blocoResultado").style.background = "#000";
+            calcularTotal();
+        }
+
+        function compararMedia() {
+            const base = Number(document.getElementById("mediaBase").value);
+            const total = Number(document.getElementById("total").innerText);
+
+            if (!base) {
+                alert("Digite quantos kg de trigo foram necessários.");
+                return;
+            }
+
+            const media = base * 70;
+            const diferenca = total - media;
+
+            const resultado = document.getElementById("resultadoComparacao");
+            const bloco = document.getElementById("blocoResultado");
+
+            if (diferenca > 0) {
+                resultado.innerText = `Média: ${media} | Acima por +${diferenca}`;
+                bloco.style.background = "#28a745";
+            } else if (diferenca < 0) {
+                resultado.innerText = `Média: ${media} | Abaixo por ${diferenca}`;
+                bloco.style.background = "#dc3545";
+            } else {
+                resultado.innerText = `Média: ${media} | Igual (0)`;
+                bloco.style.background = "#ffc107";
+            }
+        }
+
+        function atualizarDataHora() {
+            const agora = new Date();
+            const data = agora.toLocaleDateString("pt-BR");
+            const hora = agora.toLocaleTimeString("pt-BR", {
+                hour: "2-digit",
+                minute: "2-digit"
+            });
+
+            document.getElementById("dataHora").innerText =
+                `Data: ${data} | Hora: ${hora}`;
+        }
+
+        function enviarWhats() {
+            atualizarDataHora();
+
+            html2canvas(document.getElementById("printArea")).then(canvas => {
+                const imagem = canvas.toDataURL("image/png");
+
+                const link = document.createElement("a");
+                link.href = imagem;
+                link.download = "relatorio_coxinhas.png";
+                link.click();
+
+                window.open("https://wa.me/5591985263712?text=Segue%20o%20relatório%20de%20hoje:", "_blank");
+            });
+        }
+
+        calcularTotal();
+        atualizarDataHora();
+
+        /* ✅ REGISTRAR SERVICE WORKER */
+        if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.register("service-worker.js");
+        }
+
+        /* ✅ BOTÃO INSTALAR APP */
+        let deferredPrompt;
+        const btnInstalar = document.getElementById("btnInstalar");
+
+        window.addEventListener("beforeinstallprompt", (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            btnInstalar.style.display = "block";
+        });
+
+        btnInstalar.addEventListener("click", async () => {
+            btnInstalar.style.display = "none";
+            deferredPrompt.prompt();
+            await deferredPrompt.userChoice;
+            deferredPrompt = null;
+        });
+    </script>
+
+</body>
+</html>
